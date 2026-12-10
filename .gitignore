@@ -8,6 +8,8 @@ build/
 private/
 .private/
 *.key
+# Unposted drafts
+drafts/
 # Toolchains and caches
 .venv/
 __pycache__/
