@@ -4,6 +4,10 @@
 
 *Speculum* is Latin for mirror; *a-* means without. Aspeculum: mirrorless.
 
+Started by [tylermcm](https://github.com/tylermcm) as the next step of
+[Nikon Z7 Extensions](https://github.com/tylermcm/nikon-z7-extensions), which
+brought Starlight view, pixel shift, trap focus and more to the original Z 7.
+
 > **Early planning.** Nothing here runs on a camera yet. The working Z7 code
 > lives in its source project while it is split into a shared core and
 > per-camera ports. See the [platform plan](docs/PLAN.md).
