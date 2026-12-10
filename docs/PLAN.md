@@ -217,7 +217,7 @@ settles, then copy the result here.
 **1a (done).** First split of the core out of the Z 7 code, with the first
 services (battery).
 
-**1b (in progress).** Finish the split:
+**1b (in progress).** Make the log, settings and menu-row services real on the Z 7, move hook and resource ownership into the core, and put grids on the services API as the second feature. Finish the split:
 
 1. Move the rest of the camera-independent code into `core/`: module
    validation, relocation, settings, logs and the menu model.
