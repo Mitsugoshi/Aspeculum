@@ -123,7 +123,12 @@ A:\ASPEC\LOGS\            logs, numbered
 A:\ASPEC\MEDIA\           splash clip, shutter sounds, NP3 presets
 ```
 
-The root holds nothing of ours except the update file during an update.
+The root holds nothing of ours except the update file during an update, and
+one exception on the Z 7II: the JKWTCN host only loads `Z72APP.BIN` from the
+card root, so the core sits there under that name while everything else stays
+under `ASPEC\`. On the Z 7II, `A:` is CFexpress and `B:` is SD, so the core
+uses the drive it was loaded from, never a fixed letter. See
+[the Z 7II host study](research/z7ii-c170-host.md).
 
 ## Two ways to run the core
 
