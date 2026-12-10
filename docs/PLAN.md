@@ -1,13 +1,15 @@
 # Aspeculum platform plan
 
-December 10, 2026. Status: plan only. No code has moved yet.
+December 10, 2026. Status: Phase 1 in progress in the source project. No code
+has moved here yet.
 
 ## Decision
 
-Aspeculum is an extension platform for Nikon's EXPEED 6 bodies, split into a
-camera-independent **core**, one **port** per camera model and firmware
-version, and **modules** that run on any port that offers the services they
-need. It is separate from WonderLantern/Fenestra: not a fork, and not a contribution to it.
+Aspeculum is an extension platform for Nikon's EXPEED 6 bodies: Z 6, Z 7,
+Z 6II, Z 7II, Z 5, Z 50, Z fc and Z 30. It is split into **modules** (one per
+feature), one shared **core**, and **ports** (one per camera model and firmware
+version). Each module is one binary that runs on every port. It is separate
+from WonderLantern/Fenestra: not a fork, and not a contribution to it.
 
 Why a separate platform:
 
@@ -16,8 +18,8 @@ Why a separate platform:
   their terms, and nothing limits commercial use by others.
 - **Hardware.** Fenestra's supported bodies are EXPEED 7 (Z9, ZR) and its v1.0
   design (keyless AnyZCam packages, NOR overlays, card-boot loader) is built
-  around that generation. EXPEED 6 bodies (Z6, Z7, Z6 II, Z7 II, Z5, Z50) are a
-  separate set with their own firmware layout.
+  around that generation. EXPEED 6 bodies (Z 6, Z 7, Z 6II, Z 7II, Z 5, Z 50,
+  Z fc, Z 30) are a separate set with their own firmware layout.
 - **Pace.** Their v1.0 rewrite (PR #24, about 28,700 lines) is still open, and
   no outside port has been merged. We would wait on decisions we don't control.
 - **Two bodies to test on.** The maintainer has a Z7 (C 3.80) and a Z7 II (C 1.70). Having
@@ -105,12 +107,60 @@ A port is everything that knows a camera and firmware version:
 
 ### Modules
 
-- Built once per port from the same source; the build fails if the module
-  asks for a service the port doesn't offer.
-- Declare required and optional services; optional ones are queried at run time.
+- **One binary per feature.** Each feature is one `.apm` file that loads on
+  every port unchanged. It has no camera addresses. It talks to the core only
+  through the services table (`asp_query`).
+- This works because all EXPEED 6 bodies use the same ARM CPU family, and the
+  module format is identical on every port.
+- Declare required and optional services. All are queried at run time.
+- Deep features (pixel shift, trap focus, pre-capture, RAW video) still ship
+  as one module. They rely on port-provided services, for example "shift
+  sensor by half a pixel" or "burst capture".
+- A port that cannot provide a service reports it unavailable. The module then
+  hides itself or shows "not supported on this camera".
+- Ten features on six cameras means ten modules and six ports, not sixty
+  builds.
 - Existing features become modules: grids, information pages, battery
   percentage, focal length, pixel shift and merge, trap focus, splash,
   pre-capture, RAW video and so on.
+
+### Menus
+
+Modules declare *what*. Ports decide *where and how* it appears, natively.
+
+**The module declares:**
+
+- setting ID and name;
+- type: on/off, list, number or picture choice;
+- values, each with a long and a short label;
+- a semantic placement key, for example `af.subject_detection`,
+  `display.grid`, `playback.*`, `movie.*` or `setup.*`;
+- sub-pages, help text and availability rules.
+
+The core saves values under `ASPEC\SETTINGS\` and notifies the module when
+one changes.
+
+**The port owns:**
+
+- A placement table that maps keys to real native spots. On the Z 7, features
+  go where Nikon's newer bodies put them, for example subject detection at
+  Custom Setting a15.
+- Native drawing with Nikon's own rows, fonts, value column, sub-pages and
+  help screen.
+- Fitting rules. On the Z 7 no value may be wider than the word "Card"
+  (75 px); the port picks the short label when needed.
+- A fallback to a logical native spot. Never a separate "mods" menu unless
+  nothing else fits.
+
+**Rules:**
+
+- Two modules cannot claim the same native slot. The core refuses the second.
+- Every menu change gets emulator screenshots on each port before card
+  testing.
+
+**Existing work carries over.** The Z 7 project's native placement decisions
+and row style become the Z 7 port's placement table. JKWTCN's Z 7II menu-row
+code is the base for the Z 7II port's menu service.
 
 ### Card layout
 
@@ -159,35 +209,43 @@ build, the touched audit section, unit tests).
   installed yet, so the first Z7 II test needs one firmware update.
 - Repository: published early, so others can follow and join.
 
-### Phase 1: split the Z7 code in place
+### Phase 1: split the Z 7 code in place
 
-Work inside the WonderLanternZ7 project so nothing is lost while the shape settles, then copy the result here.
+Work inside the WonderLanternZ7 project so nothing is lost while the shape
+settles, then copy the result here.
 
-1. Move camera-independent code into `core/`: module validation, relocation,
-   settings, logs and the menu model.
-2. Move Z7 addresses, hooks and native calls into `ports/z7-c380/`.
-3. Replace the byte-count API with the service table, keeping a compatibility
-   layer so today's combined module still builds unchanged.
-4. Exit: the Z7 combined module, built through the new layout, passes the same
-   camera checks as today. The installed host is unchanged.
+**1a (done).** First split of the core out of the Z 7 code, with the first
+services (battery).
+
+**1b (in progress).** Finish the split:
+
+1. Move the rest of the camera-independent code into `core/`: module
+   validation, relocation, settings, logs and the menu model.
+2. Move Z 7 addresses, hooks and native calls into `ports/z7-c380/`.
+3. Replace the byte-count API with the services table (`asp_query`), keeping a
+   compatibility layer so today's combined module still builds unchanged.
+
+**1c (next).** First camera test on the Z 7: battery percentage and grids
+running on the services API. Exit: both work on the camera as they do today.
+The installed host is unchanged.
 
 ### Phase 2: several modules and the card folder
 
 1. Core loads several modules from `A:\ASPEC\MODULES\` with the conflict rules.
-2. Split two features out of the combined module first (suggested: battery
-   percentage and grids, both small and well tested).
+2. Battery percentage and grids ship as two separate `.apm` files.
 3. Move settings and logs into `A:\ASPEC\`.
-4. Exit: on the Z7, the core plus two separate modules run together, each can
+4. Menus go through placement keys and the Z 7 placement table.
+5. Exit: on the Z 7, the core plus two separate modules run together, each can
    be removed alone, and a broken module is skipped without affecting start-up.
 
-### Phase 3: Z7 II port
+### Phase 3: Z 7II port
 
 1. Read the JKWTCN host's module interface and native calls for C 1.70.
 2. Build `ports/z7ii-c170/` so the core runs as `Z72APP.BIN` on their host.
-3. Build the same two Phase 2 modules for the Z7 II from unchanged source.
-4. Exit: on the Z7 II, the core and both modules load and work on the JKWTCN
-   host with no custom host of ours, and the same module source builds for
-   both bodies.
+3. Load the same two Phase 2 `.apm` files on the Z 7II, byte for byte.
+4. Exit: on the Z 7II, the core and both modules load and work on the JKWTCN
+   host with no custom host of ours, and the same module files run on both
+   bodies.
 
 ### Phase 4: move the code into Aspeculum
 
@@ -200,9 +258,9 @@ Work inside the WonderLanternZ7 project so nothing is lost while the shape settl
 ### Phase 5: move features and add bodies
 
 - Move features one at a time, highest-used first.
-- Z6 and Z6 II share much of their firmware structure with the Z7 and Z7 II;
-  ports for them are the natural next targets, then Z5 and Z50. Each needs an
-  tester with that body.
+- Z 6 and Z 6II share much of their firmware structure with the Z 7 and Z 7II;
+  ports for them are the natural next targets, then Z 5, Z 50, Z fc and Z 30.
+  Each needs a tester with that body.
 
 ## Safety rules carried into the platform
 

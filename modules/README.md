@@ -1,3 +1,3 @@
 # Modules
 
-One folder per feature, each built to its own `.apm` file per port. Empty until Phase 2.
+One folder per feature, each built to one `.apm` file that runs on every port. Empty until Phase 2.
