@@ -1,0 +1,16 @@
+# Firmware, keys and anything derived from them stay local
+*.bin
+*.BIN
+*.apm
+*.APM
+inputs/
+build/
+private/
+.private/
+*.key
+# Toolchains and caches
+.venv/
+__pycache__/
+*.pyc
+.zig-cache/
+zig-out/

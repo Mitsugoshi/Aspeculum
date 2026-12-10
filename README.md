@@ -1,0 +1,39 @@
+# Aspeculum
+
+**Extensions for mirrorless Nikon cameras built on EXPEED 6.**
+
+*Speculum* is Latin for mirror; *a-* means without. Aspeculum: mirrorless.
+
+> **Early planning.** Nothing here runs on a camera yet. The working Z7 code
+> lives in its source project while it is split into a shared core and
+> per-camera ports. See the [platform plan](docs/PLAN.md).
+
+## What it is
+
+- **Core**: camera-independent. Loads modules from the card, checks them, gives
+  them versioned services, and keeps their settings and logs.
+- **Ports**: one per camera model and firmware version. Each knows its
+  firmware's hook points, native calls, update file format and emulator.
+- **Modules** (`.apm`): one feature per file. The same source builds for every
+  port that offers the services it needs.
+
+On the card everything lives in one folder, `A:\ASPEC\`. The card root stays
+clean: a crowded root can hide the camera's firmware Update option.
+
+## Cameras
+
+| Port | Camera | Firmware | Status |
+| --- | --- | --- | --- |
+| `z7-c380` | Nikon Z 7 | C 3.80 | Planned. Working host and modules exist in the source project. |
+| `z7ii-c170` | Nikon Z 7II | C 1.70 | Planned. |
+
+Z6, Z6II, Z5 and Z50 are natural next ports. Each needs someone with that body.
+
+## Contributing
+
+Ports, modules, testing and documentation are all welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first, especially the rules on firmware files.
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
