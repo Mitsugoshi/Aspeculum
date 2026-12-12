@@ -5,6 +5,12 @@ Z 7II. It installs JKWTCN's `1.70-r5` host, unchanged. Aspeculum adds no host
 of its own. Background: [host study](../research/z7ii-c170-host.md) and
 [rollback study](../research/z7ii-c170-rollback.md).
 
+> **Result, December 11, 2026:** done on one Z 7II (C 1.70, LF 1.04). The
+> camera **offered Update for the stock C 1.70 file** over C 1.70, so a
+> same-version reinstall of stock firmware is available as a way back. The
+> `1.70-r5` host, built from source with the SHA-256 that JKWTCN publish, then
+> flashed normally and loads modules from the XQD/CFexpress card.
+
 Work through the steps in order. Tick each box. If a **STOP** condition is
 hit, do not flash. Report back (section 6) instead.
 
