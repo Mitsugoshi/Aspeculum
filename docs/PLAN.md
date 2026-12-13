@@ -1,7 +1,38 @@
 # Aspeculum platform plan
 
-December 10, 2026. Status: Phase 1 in progress in the source project. No code
-has moved here yet.
+December 10, 2026. Updated December 13, 2026.
+
+## Status
+
+- **Paused.** Multi-body work is on hold while the maintainer works on Z 7II
+  features directly in JKWTCN/z7ii-extensions.
+- **Z 7:** one camera test (Phase 1c): battery percentage and grids ran
+  through the services API, with two open bugs. Grid settings did not survive
+  a restart, and the grid drew under menus.
+- **Z 7II:** nothing from Aspeculum runs on it yet.
+- **No code has moved to this repository yet.** Today Aspeculum is a plan,
+  a draft module format and research notes, not a working multi-body platform.
+
+## Scope: what is shared and what is per body
+
+"Runs on every port" means a module's feature logic, written against the core's
+services, needs no per-body changes. It does not mean hooks or addresses carry
+over. What we have seen so far (see also Mitsugoshi/Aspeculum#1):
+
+- The Z 7 (C 3.80) and Z 7II (C 1.70) have the same kinds of hooks (RAM
+  function-pointer slots for live update, input, live keys and display
+  packets), but every address is body- and version-specific. Public Z 6II
+  work reports no uniform offset from the Z 7II either: functions are matched
+  one by one.
+- Feature logic has moved between our Z 7 and Z 7II code fairly well. Code
+  touching capture, DMA or menus has needed real porting work each time.
+
+So the shared part is the module format, loader checks, build toolchain,
+safety rules (fail closed, validate before taking any hook, a bad module never
+stops the camera) and a small services interface. Hooks, native entry points,
+RAM layouts and dual-EXPEED messaging live in each port. Deep features
+(capture pipeline, ring buffers, menus) may stay per-body ports of shared
+logic rather than one module binary.
 
 ## Decision
 
